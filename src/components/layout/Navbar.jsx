@@ -14,6 +14,7 @@ export default function Navbar() {
         <NavLink to="/laptops">Browse</NavLink>
         <NavLink to="/compare">Compare</NavLink>
         <NavLink to="/tools">Tools</NavLink>
+        <a href="/deals.html">Deals</a>
         {isAuthenticated ? (
           <>
             <NavLink to="/wishlist">Wishlist</NavLink>
