@@ -39,6 +39,24 @@ export default function Navbar() {
 
   return (
     <header className="navbar">
+      <Link to="/" className="brand">LapX</Link>
+      <SearchBar />
+      <nav>
+        <NavLink to="/laptops">Browse</NavLink>
+        <NavLink to="/compare">Compare</NavLink>
+        <NavLink to="/tools">Tools</NavLink>
+        <a href="/deals.html">Deals</a>
+        {isAuthenticated ? (
+          <>
+            <NavLink to="/wishlist">Wishlist</NavLink>
+            <NavLink to="/history">History</NavLink>
+            <span className="muted small">{user.email}</span>
+            <button onClick={() => { logout(); navigate('/'); }}>Log out</button>
+          </>
+        ) : (
+          <NavLink to="/login">Log in</NavLink>
+        )}
+      </nav>
       <div className="navbar-inner">
         <Link to="/" className="brand">
           <span className="brand-mark">L</span>
