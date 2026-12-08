@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getLaptop } from '../api/laptopApi';
-import { addToWishlist, getWishlistIds, removeFromWishlist } from '../api/wishlistApi';
 import OfferTable from '../components/laptop/OfferTable';
 import SpecTable from '../components/laptop/SpecTable';
 import SimilarLaptops from '../components/laptop/SimilarLaptops';
@@ -9,6 +8,9 @@ import Loader from '../components/common/Loader';
 import ErrorMessage from '../components/common/ErrorMessage';
 import useAuth from '../hooks/useAuth';
 import useCompare from '../hooks/useCompare';
+import useWishlist from '../hooks/useWishlist';
+import useToast from '../hooks/useToast';
+import { getErrorMessage } from '../utils/errors';
 import { formatPrice } from '../utils/format';
 
 export default function LaptopDetailPage() {
@@ -17,26 +19,21 @@ export default function LaptopDetailPage() {
   const { toggle, isSelected } = useCompare();
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
-  const [saved, setSaved] = useState(false);
+  const wishlist = useWishlist();
+  const { showToast } = useToast();
+  const [reload, setReload] = useState(0);
+  const saved = wishlist.isSaved(id);
 
   useEffect(() => {
     setData(null);
     setError(null);
     getLaptop(id).then(setData).catch(setError);
-  }, [id]);
+  }, [id, reload]);
 
-  useEffect(() => {
-    if (!isAuthenticated) return;
-    getWishlistIds().then((ids) => setSaved(ids.includes(Number(id)))).catch(() => {});
-  }, [id, isAuthenticated]);
+  const toggleSaved = () =>
+    wishlist.toggle(id).catch((e) => showToast(`Couldn't update your wishlist. ${getErrorMessage(e)}`, 'error'));
 
-  const toggleSaved = async () => {
-    if (saved) await removeFromWishlist(id);
-    else await addToWishlist(id);
-    setSaved(!saved);
-  };
-
-  if (error) return <ErrorMessage error={error} />;
+  if (error) return <ErrorMessage error={error} onRetry={() => setReload((n) => n + 1)} />;
   if (!data) return <Loader />;
   const { laptop, offers } = data;
   const lowest = offers.find((o) => o.lowest);

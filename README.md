@@ -2,6 +2,10 @@
 
 React (Vite) UI for **LapX** — compare laptop prices across Canada Computers, Newegg, PC Canada and HomeGadgets.
 
+> **New here? Follow the full setup guide in the backend repository:
+> [lapx-backend/SETUP.md](https://github.com/dippatelxii/lapx-backend/blob/initial-setup/SETUP.md)**
+> (tools, database, data loading, backend and frontend, step by step).
+
 ## Run
 
 ```bash
@@ -39,7 +43,7 @@ src/
 | `/laptops` | Browse with filters, sort, pagination | – |
 | `/laptops/:id` | Prices on every site, specs, similar laptops | – |
 | `/compare` | Compare 2 laptops, export CSV/PDF | – |
-| `/tools` | Frequency count, search frequency, regex pattern finder, crawler (crawler needs login) | – |
+| `/tools` | Frequency count, search frequency (linked from the account menu) | – |
 | `/wishlist` | Saved laptops | JWT |
 | `/history` | Search history + recently viewed | JWT |
 | `/login`, `/register` | Auth | – |

@@ -8,12 +8,14 @@ export default function PopularSearches() {
   useEffect(() => { popularSearches().then(setItems).catch(() => {}); }, []);
   if (!items.length) return null;
   return (
-    <section>
-      <h3>Popular searches</h3>
+    <section className="home-section">
+      <div className="section-head"><h2>Popular searches</h2></div>
       <ul className="chips">
         {items.map((t) => (
           <li key={t.term}>
-            <Link to={`/search?q=${encodeURIComponent(t.term)}`}>{t.term}</Link> <span className="muted">({t.count})</span>
+            <Link to={`/search?q=${encodeURIComponent(t.term)}`} className="pill">
+              {t.term} <span className="muted small">{t.count}</span>
+            </Link>
           </li>
         ))}
       </ul>

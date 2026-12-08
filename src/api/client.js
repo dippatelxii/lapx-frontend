@@ -14,11 +14,13 @@ client.interceptors.request.use((config) => {
   return config;
 });
 
-// Expired/invalid token -> drop it and tell AuthContext, so the UI shows the user as logged out
+// Expired/invalid token -> drop it and tell AuthContext, so the UI shows the user as logged out.
+// Not for /auth/* calls: there a 401 just means "wrong email or password".
 client.interceptors.response.use(
   (res) => res,
   (err) => {
-    if (err.response?.status === 401 && getToken()) {
+    const isAuthCall = err.config?.url?.startsWith('/auth/');
+    if (err.response?.status === 401 && getToken() && !isAuthCall) {
       clearToken();
       window.dispatchEvent(new Event(LOGOUT_EVENT));
     }
