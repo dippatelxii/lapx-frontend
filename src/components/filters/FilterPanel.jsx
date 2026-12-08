@@ -1,65 +1,118 @@
 import { BRANDS, CONDITIONS, CPU_FAMILIES, RAM_OPTIONS, SITES, STORAGE_OPTIONS } from '../../utils/constants';
 import { formatStorage } from '../../utils/format';
+import MultiSelect from './MultiSelect';
+
+const SCREEN_OPTIONS = [13, 14, 15, 16, 17];
+const PRICE_PRESETS = [
+  { label: '< $800', min: undefined, max: 800 },
+  { label: '$800–1.5k', min: 800, max: 1500 },
+  { label: '$1.5k+', min: 1500, max: undefined },
+];
+const FILTER_KEYS = ['minPrice', 'maxPrice', 'minRam', 'minStorage', 'storageType', 'minScreen', 'cpu', 'brand', 'site', 'condition'];
+
+/** Number of filters in use (shown on the "Clear all" link and the mobile toggle). */
+export const countActiveFilters = (f) =>
+  FILTER_KEYS.filter((k) => (Array.isArray(f[k]) ? f[k].length : f[k] != null && f[k] !== '')).length;
+
+/** Row of toggle chips; clicking the active chip clears it. */
+function ChipGroup({ options, value, onChange, format = (v) => v, even = true }) {
+  return (
+    <div className={`chip-group${even ? ' even' : ''}`} style={{ '--cols': options.length }}>
+      {options.map((o) => {
+        const active = String(value) === String(o);
+        return (
+          <button key={o} type="button" className={`chip-btn${active ? ' active' : ''}`} onClick={() => onChange(active ? '' : o)}>
+            {format(o)}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function Section({ title, children }) {
+  return (
+    <div className="filter-section">
+      <h4>{title}</h4>
+      {children}
+    </div>
+  );
+}
 
 /** Advanced multi-criteria filtering. `filters` mirrors LaptopFilterRequest on the backend. */
-export default function FilterPanel({ filters, onChange }) {
+export default function FilterPanel({ filters, onChange, onClose }) {
   const set = (key, value) => onChange({ ...filters, [key]: value === '' ? undefined : value, page: 0 });
-
-  const toggleIn = (key, value) => {
-    const list = filters[key] ?? [];
-    set(key, list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
-  };
-
-  const checkboxGroup = (key, options) =>
-    options.map((o) => (
-      <label key={o} className="check">
-        <input type="checkbox" checked={(filters[key] ?? []).includes(o)} onChange={() => toggleIn(key, o)} /> {o}
-      </label>
-    ));
+  const setMany = (patch) => onChange({ ...filters, ...patch, page: 0 });
+  const clearAll = () => onChange({ sort: filters.sort, size: filters.size, page: 0 });
+  const active = countActiveFilters(filters);
 
   return (
     <aside className="filters">
-      <h4>Price (CAD)</h4>
-      <div className="row">
-        <input type="number" placeholder="Min" value={filters.minPrice ?? ''} onChange={(e) => set('minPrice', e.target.value)} />
-        <input type="number" placeholder="Max" value={filters.maxPrice ?? ''} onChange={(e) => set('maxPrice', e.target.value)} />
+      <div className="filters-head">
+        <h3>Filters</h3>
+        {active > 0 && <button type="button" className="link-btn" onClick={clearAll}>Clear all ({active})</button>}
+        {onClose && <button type="button" className="link-btn filters-close" onClick={onClose}>Done</button>}
       </div>
 
-      <h4>Minimum RAM</h4>
-      <select value={filters.minRam ?? ''} onChange={(e) => set('minRam', e.target.value)}>
-        <option value="">Any</option>
-        {RAM_OPTIONS.map((r) => <option key={r} value={r}>{r} GB+</option>)}
-      </select>
+      <Section title="Price (CAD)">
+        <div className="price-row">
+          <label className="money-input">
+            <span>$</span>
+            <input type="number" min="0" placeholder="Min" value={filters.minPrice ?? ''} onChange={(e) => set('minPrice', e.target.value)} />
+          </label>
+          <span className="muted">–</span>
+          <label className="money-input">
+            <span>$</span>
+            <input type="number" min="0" placeholder="Max" value={filters.maxPrice ?? ''} onChange={(e) => set('maxPrice', e.target.value)} />
+          </label>
+        </div>
+        <div className="chip-group even" style={{ '--cols': PRICE_PRESETS.length }}>
+          {PRICE_PRESETS.map((p) => {
+            const on = String(filters.minPrice ?? '') === String(p.min ?? '') && String(filters.maxPrice ?? '') === String(p.max ?? '');
+            return (
+              <button
+                key={p.label} type="button" className={`chip-btn${on ? ' active' : ''}`}
+                onClick={() => setMany(on ? { minPrice: undefined, maxPrice: undefined } : { minPrice: p.min, maxPrice: p.max })}
+              >
+                {p.label}
+              </button>
+            );
+          })}
+        </div>
+      </Section>
 
-      <h4>Minimum storage</h4>
-      <select value={filters.minStorage ?? ''} onChange={(e) => set('minStorage', e.target.value)}>
-        <option value="">Any</option>
-        {STORAGE_OPTIONS.map((s) => <option key={s} value={s}>{formatStorage(s)}+</option>)}
-      </select>
-      <label className="check">
-        <input type="checkbox" checked={filters.storageType === 'SSD'} onChange={(e) => set('storageType', e.target.checked ? 'SSD' : '')} /> SSD only
-      </label>
+      <Section title="Processor">
+        <MultiSelect label="Processor" options={CPU_FAMILIES} value={filters.cpu} onChange={(v) => set('cpu', v)} searchable />
+      </Section>
 
-      <h4>Minimum screen size</h4>
-      <select value={filters.minScreen ?? ''} onChange={(e) => set('minScreen', e.target.value)}>
-        <option value="">Any</option>
-        {[13, 14, 15, 16, 17].map((s) => <option key={s} value={s}>{s}"+</option>)}
-      </select>
+      <Section title="Brand">
+        <MultiSelect label="Brand" options={BRANDS} value={filters.brand} onChange={(v) => set('brand', v)} searchable />
+      </Section>
 
-      <h4>Processor</h4>
-      {checkboxGroup('cpu', CPU_FAMILIES)}
+      <Section title="Retailer">
+        <MultiSelect label="Retailer" options={SITES} value={filters.site} onChange={(v) => set('site', v)} />
+      </Section>
 
-      <h4>Brand</h4>
-      {checkboxGroup('brand', BRANDS)}
+      <Section title="Minimum RAM">
+        <ChipGroup options={RAM_OPTIONS} value={filters.minRam} onChange={(v) => set('minRam', v)} format={(r) => `${r}GB`} />
+      </Section>
 
-      <h4>Retailer</h4>
-      {checkboxGroup('site', SITES)}
+      <Section title="Minimum storage">
+        <ChipGroup options={STORAGE_OPTIONS} value={filters.minStorage} onChange={(v) => set('minStorage', v)} format={(s) => formatStorage(s).replace(' ', '')} />
+        <label className="switch">
+          <input type="checkbox" checked={filters.storageType === 'SSD'} onChange={(e) => set('storageType', e.target.checked ? 'SSD' : '')} />
+          <span className="switch-track"><span className="switch-thumb" /></span>
+          SSD only
+        </label>
+      </Section>
 
-      <h4>Condition</h4>
-      <select value={filters.condition ?? ''} onChange={(e) => set('condition', e.target.value)}>
-        <option value="">Any</option>
-        {CONDITIONS.map((c) => <option key={c} value={c}>{c}</option>)}
-      </select>
+      <Section title="Minimum screen size">
+        <ChipGroup options={SCREEN_OPTIONS} value={filters.minScreen} onChange={(v) => set('minScreen', v)} format={(s) => `${s}"`} />
+      </Section>
+
+      <Section title="Condition">
+        <ChipGroup options={CONDITIONS} value={filters.condition} onChange={(v) => set('condition', v)} even={false} />
+      </Section>
     </aside>
   );
 }

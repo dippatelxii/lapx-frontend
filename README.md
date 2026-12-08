@@ -39,7 +39,7 @@ src/
 | `/laptops` | Browse with filters, sort, pagination | – |
 | `/laptops/:id` | Prices on every site, specs, similar laptops | – |
 | `/compare` | Compare 2 laptops, export CSV/PDF | – |
-| `/tools` | Frequency count, search frequency, regex pattern finder, crawler (crawler needs login) | – |
+| `/tools` | Frequency count, search frequency, regex pattern finder | – |
 | `/wishlist` | Saved laptops | JWT |
 | `/history` | Search history + recently viewed | JWT |
 | `/login`, `/register` | Auth | – |

@@ -17,5 +17,5 @@ export const RAM_OPTIONS = [8, 16, 32, 64];
 export const STORAGE_OPTIONS = [256, 512, 1024, 2048];
 export const CONDITIONS = ['New', 'Refurbished', 'Open Box'];
 
-export const PAGE_SIZE = 10;
+export const PAGE_SIZE = 12; // divisible by 2, 3 and 4 so grid rows stay full
 export const MAX_COMPARE = 2;

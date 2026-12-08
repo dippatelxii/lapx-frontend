@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getLaptop } from '../api/laptopApi';
-import { addToWishlist, getWishlistIds, removeFromWishlist } from '../api/wishlistApi';
 import OfferTable from '../components/laptop/OfferTable';
 import SpecTable from '../components/laptop/SpecTable';
 import SimilarLaptops from '../components/laptop/SimilarLaptops';
@@ -9,6 +8,7 @@ import Loader from '../components/common/Loader';
 import ErrorMessage from '../components/common/ErrorMessage';
 import useAuth from '../hooks/useAuth';
 import useCompare from '../hooks/useCompare';
+import useWishlist from '../hooks/useWishlist';
 import { formatPrice } from '../utils/format';
 
 export default function LaptopDetailPage() {
@@ -17,7 +17,8 @@ export default function LaptopDetailPage() {
   const { toggle, isSelected } = useCompare();
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
-  const [saved, setSaved] = useState(false);
+  const wishlist = useWishlist();
+  const saved = wishlist.isSaved(id);
 
   useEffect(() => {
     setData(null);
@@ -25,16 +26,7 @@ export default function LaptopDetailPage() {
     getLaptop(id).then(setData).catch(setError);
   }, [id]);
 
-  useEffect(() => {
-    if (!isAuthenticated) return;
-    getWishlistIds().then((ids) => setSaved(ids.includes(Number(id)))).catch(() => {});
-  }, [id, isAuthenticated]);
-
-  const toggleSaved = async () => {
-    if (saved) await removeFromWishlist(id);
-    else await addToWishlist(id);
-    setSaved(!saved);
-  };
+  const toggleSaved = () => wishlist.toggle(id).catch(() => {});
 
   if (error) return <ErrorMessage error={error} />;
   if (!data) return <Loader />;

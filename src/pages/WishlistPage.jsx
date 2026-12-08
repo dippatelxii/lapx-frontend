@@ -1,29 +1,27 @@
 import { useEffect, useState } from 'react';
-import { getWishlist, removeFromWishlist } from '../api/wishlistApi';
-import LaptopCard from '../components/laptop/LaptopCard';
-import EmptyState from '../components/common/EmptyState';
+import { Link } from 'react-router-dom';
+import { getWishlist } from '../api/wishlistApi';
+import LaptopGrid from '../components/laptop/LaptopGrid';
 import Loader from '../components/common/Loader';
+import useWishlist from '../hooks/useWishlist';
 
 export default function WishlistPage() {
   const [items, setItems] = useState(null);
+  const { isSaved, ready } = useWishlist();
 
-  const load = () => getWishlist().then(setItems).catch(() => setItems([]));
-  useEffect(() => { load(); }, []);
+  useEffect(() => { getWishlist().then(setItems).catch(() => setItems([])); }, []);
 
-  if (!items) return <Loader />;
+  if (!items || !ready) return <Loader />;
+  // Un-hearting a card removes it from the list right away
+  const visible = items.filter((l) => isSaved(l.id));
   return (
     <>
-      <h2>My wishlist</h2>
-      {items.length === 0 ? <EmptyState message="No saved laptops yet." /> : (
-        <div className="grid">
-          {items.map((l) => (
-            <div key={l.id}>
-              <LaptopCard laptop={l} />
-              <button onClick={() => removeFromWishlist(l.id).then(load)}>Remove</button>
-            </div>
-          ))}
-        </div>
-      )}
+      <div className="page-head">
+        <h2>My wishlist</h2>
+        <span className="muted">{visible.length} saved</span>
+      </div>
+      <LaptopGrid items={visible} emptyMessage="No saved laptops yet. Tap the heart on any laptop to save it." />
+      {visible.length === 0 && <Link to="/laptops" className="button">Browse laptops</Link>}
     </>
   );
 }

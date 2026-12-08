@@ -1,7 +1,8 @@
 import client from './client';
 
-export const search = (q, page = 0, size = 10, sort = 'RELEVANCE') =>
-  client.get('/search', { params: { q, page, size, sort } }).then((r) => r.data);
+/** record=false re-runs a search without adding to the popular-search counts (paging, sorting). */
+export const search = (q, page = 0, size = 10, sort = 'RELEVANCE', record = true) =>
+  client.get('/search', { params: { q, page, size, sort, record } }).then((r) => r.data);
 
 export const autocomplete = (prefix, limit = 8) =>
   client.get('/search/autocomplete', { params: { prefix, limit } }).then((r) => r.data);
@@ -18,5 +19,3 @@ export const popularSearches = (limit = 10) =>
 /** How many times one word has been searched -> { term, count, lastSearched } */
 export const searchCount = (term) => client.get('/search/count', { params: { term } }).then((r) => r.data);
 
-export const findPatterns = (text) =>
-  client.post('/search/patterns', text, { headers: { 'Content-Type': 'text/plain' } }).then((r) => r.data);
