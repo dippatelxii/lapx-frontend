@@ -55,10 +55,13 @@ function WordFrequencyTool({ initialUrl }) {
 function SearchCountTool() {
   const [term, setTerm] = useState('');
   const [result, setResult] = useState(null);
+  const [error, setError] = useState(null);
 
   const submit = async (e) => {
     e.preventDefault();
-    setResult(await searchCount(term));
+    setError(null);
+    setResult(null);
+    try { setResult(await searchCount(term)); } catch (err) { setError(err); }
   };
 
   return (
@@ -68,6 +71,7 @@ function SearchCountTool() {
         <input value={term} onChange={(e) => setTerm(e.target.value)} placeholder="a word, e.g. thinkpad" required />
         <button type="submit">How often searched?</button>
       </form>
+      <ErrorMessage error={error} />
       {result && (
         <p>
           “{result.term}” has been searched <strong>{result.count}</strong> time{result.count === 1 ? '' : 's'}

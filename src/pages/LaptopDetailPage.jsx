@@ -9,6 +9,8 @@ import ErrorMessage from '../components/common/ErrorMessage';
 import useAuth from '../hooks/useAuth';
 import useCompare from '../hooks/useCompare';
 import useWishlist from '../hooks/useWishlist';
+import useToast from '../hooks/useToast';
+import { getErrorMessage } from '../utils/errors';
 import { formatPrice } from '../utils/format';
 
 export default function LaptopDetailPage() {
@@ -18,17 +20,20 @@ export default function LaptopDetailPage() {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const wishlist = useWishlist();
+  const { showToast } = useToast();
+  const [reload, setReload] = useState(0);
   const saved = wishlist.isSaved(id);
 
   useEffect(() => {
     setData(null);
     setError(null);
     getLaptop(id).then(setData).catch(setError);
-  }, [id]);
+  }, [id, reload]);
 
-  const toggleSaved = () => wishlist.toggle(id).catch(() => {});
+  const toggleSaved = () =>
+    wishlist.toggle(id).catch((e) => showToast(`Couldn't update your wishlist. ${getErrorMessage(e)}`, 'error'));
 
-  if (error) return <ErrorMessage error={error} />;
+  if (error) return <ErrorMessage error={error} onRetry={() => setReload((n) => n + 1)} />;
   if (!data) return <Loader />;
   const { laptop, offers } = data;
   const lowest = offers.find((o) => o.lowest);

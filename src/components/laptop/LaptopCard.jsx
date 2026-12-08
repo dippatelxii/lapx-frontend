@@ -3,11 +3,15 @@ import { formatPrice, formatStorage } from '../../utils/format';
 import useCompare from '../../hooks/useCompare';
 import useWishlist from '../../hooks/useWishlist';
 import useAuth from '../../hooks/useAuth';
+import useToast from '../../hooks/useToast';
+import { getErrorMessage } from '../../utils/errors';
+import { MAX_COMPARE } from '../../utils/constants';
 import Icon from '../common/Icon';
 
 /** badge: optional small label, e.g. "relevance 6" or "94% match" */
 export default function LaptopCard({ laptop, badge }) {
-  const { toggle, isSelected } = useCompare();
+  const { toggle, isSelected, items: compareItems } = useCompare();
+  const { showToast } = useToast();
   const wishlist = useWishlist();
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
@@ -18,7 +22,7 @@ export default function LaptopCard({ laptop, badge }) {
 
   const onHeart = () => {
     if (!isAuthenticated) { navigate('/login', { state: { from: location } }); return; }
-    wishlist.toggle(laptop.id).catch(() => {});
+    wishlist.toggle(laptop.id).catch((e) => showToast(`Couldn't update your wishlist. ${getErrorMessage(e)}`, 'error'));
   };
 
   const specs = [
@@ -64,7 +68,13 @@ export default function LaptopCard({ laptop, badge }) {
           <button
             type="button"
             className={`compare-btn${comparing ? ' is-active' : ''}`}
-            onClick={() => toggle(laptop)}
+            onClick={() => {
+              if (!comparing && compareItems.length >= MAX_COMPARE) {
+                showToast(`You can compare ${MAX_COMPARE} laptops at a time. Remove one first.`, 'info');
+                return;
+              }
+              toggle(laptop);
+            }}
             aria-pressed={comparing}
           >
             <Icon name={comparing ? 'check' : 'compare'} size={16} /> {comparing ? 'Comparing' : 'Compare'}

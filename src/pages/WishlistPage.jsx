@@ -3,14 +3,21 @@ import { Link } from 'react-router-dom';
 import { getWishlist } from '../api/wishlistApi';
 import LaptopGrid from '../components/laptop/LaptopGrid';
 import Loader from '../components/common/Loader';
+import ErrorMessage from '../components/common/ErrorMessage';
 import useWishlist from '../hooks/useWishlist';
 
 export default function WishlistPage() {
   const [items, setItems] = useState(null);
+  const [error, setError] = useState(null);
   const { isSaved, ready } = useWishlist();
 
-  useEffect(() => { getWishlist().then(setItems).catch(() => setItems([])); }, []);
+  const load = () => {
+    setError(null);
+    getWishlist().then(setItems).catch(setError);
+  };
+  useEffect(load, []);
 
+  if (error) return <ErrorMessage error={error} onRetry={load} />;
   if (!items || !ready) return <Loader />;
   // Un-hearting a card removes it from the list right away
   const visible = items.filter((l) => isSaved(l.id));

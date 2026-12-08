@@ -443,3 +443,24 @@ code.regex { font-size: 0.75rem; word-break: break-all; color: var(--muted); }
 .offer-table tr.missing td { color: var(--muted); background: #fafafb; }
 .offer-table tr.missing strong { color: #9a9aa3; font-weight: 600; }
 .offer-summary { margin: -0.4rem 0 0.6rem; }
+
+/* ===================== Errors & toasts ===================== */
+.error-box {
+  display: flex; flex-direction: column; gap: 0.35rem; align-items: flex-start;
+  background: #fff4f4; border: 1px solid #f3c7c7; color: #8f1d1d; border-radius: 12px; padding: 0.75rem 1rem; margin: 0.75rem 0;
+}
+.error-box ul { margin: 0; padding-left: 1.1rem; font-size: 0.9rem; }
+.error-box .link-btn { color: #8f1d1d; text-decoration: underline; }
+.toasts { position: fixed; top: 76px; right: 1rem; z-index: 100; display: flex; flex-direction: column; gap: 0.5rem; max-width: min(380px, calc(100vw - 2rem)); }
+.toast {
+  display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.75rem 0.9rem; border-radius: 12px; font-size: 0.92rem;
+  background: var(--surface); border: 1px solid var(--border); border-left-width: 4px;
+  box-shadow: 0 16px 30px -16px rgba(20, 30, 70, 0.35); animation: pop .15s ease-out;
+}
+.toast span { flex: 1; }
+.toast button { background: none; color: var(--muted); padding: 0 0.2rem; font-size: 1.1rem; line-height: 1; }
+.toast-error { border-left-color: var(--bad); }
+.toast-success { border-left-color: var(--good); }
+.toast-info { border-left-color: var(--accent); }
+.crash { text-align: center; padding: 4rem 1rem; }
+.crash .actions { justify-content: center; }

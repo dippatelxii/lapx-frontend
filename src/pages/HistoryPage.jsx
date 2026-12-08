@@ -3,16 +3,30 @@ import { Link } from 'react-router-dom';
 import { clearSearchHistory, getRecentlyViewed, getSearchHistory } from '../api/historyApi';
 import LaptopGrid from '../components/laptop/LaptopGrid';
 import EmptyState from '../components/common/EmptyState';
+import ErrorMessage from '../components/common/ErrorMessage';
+import useToast from '../hooks/useToast';
+import { getErrorMessage } from '../utils/errors';
 
 /** Search history + recently viewed laptops for the logged-in user. */
 export default function HistoryPage() {
   const [history, setHistory] = useState([]);
   const [recent, setRecent] = useState([]);
+  const [error, setError] = useState(null);
+  const { showToast } = useToast();
 
-  useEffect(() => {
-    getSearchHistory().then(setHistory).catch(() => {});
-    getRecentlyViewed().then(setRecent).catch(() => {});
-  }, []);
+  const load = () => {
+    setError(null);
+    getSearchHistory().then(setHistory).catch(setError);
+    getRecentlyViewed().then(setRecent).catch(setError);
+  };
+  useEffect(load, []);
+
+  const clear = () =>
+    clearSearchHistory()
+      .then(() => { setHistory([]); showToast('Search history cleared', 'success'); })
+      .catch((e) => showToast(`Couldn't clear history. ${getErrorMessage(e)}`, 'error'));
+
+  if (error) return <ErrorMessage error={error} onRetry={load} />;
 
   return (
     <>
@@ -27,7 +41,7 @@ export default function HistoryPage() {
               </li>
             ))}
           </ul>
-          <button onClick={() => clearSearchHistory().then(() => setHistory([]))}>Clear history</button>
+          <button onClick={clear}>Clear history</button>
         </>
       )}
 
