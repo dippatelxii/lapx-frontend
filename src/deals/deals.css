@@ -1,23 +1,75 @@
-/* Styles for the deals page only (deals.html). */
-.deals-hero { margin-bottom: 1.5rem; }
-.deals-hero h1 { margin: 0 0 0.25rem; }
-.section-title { margin: 0 0 0.25rem; }
-.tabs { display: flex; gap: 0.5rem; margin-bottom: 0.75rem; }
-.tabs button { background: var(--surface); color: var(--accent); border: 1px solid var(--accent); }
-.tabs button.active { background: var(--accent); color: #fff; }
-.result-list { display: flex; flex-direction: column; gap: 0.75rem; }
-.result { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 0.9rem 1rem; }
-.result-head { display: flex; gap: 0.75rem; align-items: flex-start; }
-.rank { flex: none; width: 2rem; height: 2rem; border-radius: 50%; background: var(--accent); color: #fff;
-        display: flex; align-items: center; justify-content: center; font-weight: 700; }
-.result-body { flex: 1; display: flex; flex-direction: column; gap: 0.35rem; }
-.result-title { font-weight: 600; color: var(--text); }
-.result-meta { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
-mark { background: #fff1a8; padding: 0 0.1rem; border-radius: 2px; }
-.stores { margin-top: 0.6rem; border-top: 1px dashed var(--border); padding-top: 0.6rem; }
-.store-row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; padding: 0.25rem 0; }
+/* Styles for the Deals page (/deals). Builds on global.css: .panel, .chip-btn, .store-badge, .keyword-input, .card-link. */
+.deals-page { display: flex; flex-direction: column; }
+.deals-page .toolbar p { margin: 0; }
+
+.deals-panel { border-radius: 18px; padding: 1.25rem 1.4rem; }
+.deals-panel-head { margin-bottom: 1rem; }
+.deals-panel-head h3 { margin: 0 0 0.2rem; font-size: 1.15rem; letter-spacing: -0.01em; }
+.deals-panel-head p { margin: 0; }
+.deals-panel-head--row { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
+.deals-panel-head .chip-group { display: flex; gap: 0.4rem; }
+
+/* filters */
+.deals-filters {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; gap: 0.75rem; align-items: end;
+  padding: 0.9rem; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 0.75rem;
+}
+.deals-filters .field { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.78rem; font-weight: 600; color: var(--muted); min-width: 0; }
+.deals-filters input, .deals-filters select { width: 100%; background: var(--surface); border-radius: 9px; color: var(--text); font-weight: 400; font-size: 0.92rem; }
+.deals-filters button { border-radius: 9px; padding: 0.5rem 1.2rem; font-weight: 600; }
+.deals-note { margin: 0 0 1rem; }
+
+/* exact search bar */
+.deals-search { display: flex; gap: 0.5rem; margin-bottom: 0.5rem; }
+.deals-search .keyword-input { flex: 1; }
+.deals-search button { border-radius: 10px; padding: 0.5rem 1.2rem; font-weight: 600; }
+.deals-summary { margin: 0.5rem 0 0.75rem; }
+
+/* result rows */
+.deal-list { display: flex; flex-direction: column; gap: 0.6rem; }
+.deal-row {
+  display: flex; gap: 0.9rem; align-items: flex-start;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 0.9rem 1rem;
+  transition: border-color .15s, box-shadow .15s;
+}
+.deal-row:hover { border-color: #d6dcf0; box-shadow: 0 14px 28px -22px rgba(30, 50, 120, 0.45); }
+.deal-rank {
+  flex: none; width: 2.1rem; height: 2.1rem; border-radius: 10px; display: grid; place-items: center;
+  font-weight: 700; font-size: 0.9rem; color: #fff; background: linear-gradient(135deg, #2557d6, #7b5cff);
+}
+.deal-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.3rem; }
+.deal-title { font-weight: 600; color: var(--text); line-height: 1.35; overflow-wrap: anywhere; }
+.deal-title:hover { color: var(--accent); }
+.deal-meta { display: flex; flex-wrap: wrap; gap: 0.5rem 0.75rem; align-items: center; margin-top: 0.2rem; }
+.deal-price { font-size: 1.15rem; letter-spacing: -0.02em; }
+.deal-action { margin-left: auto; }
+.value-pill {
+  font-size: 0.75rem; font-weight: 600; color: var(--good); background: #ecf8f0; border: 1px solid #cbead6;
+  border-radius: 999px; padding: 0.15rem 0.6rem;
+}
+mark { background: #fff1a8; color: inherit; padding: 0 0.1rem; border-radius: 3px; }
+
+/* other stores */
+.stores { margin-top: 0.6rem; padding-top: 0.6rem; border-top: 1px dashed var(--border); }
+.store-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.35rem; }
+.store-row {
+  display: flex; flex-wrap: wrap; gap: 0.4rem 0.75rem; align-items: center;
+  padding: 0.45rem 0.65rem; background: var(--bg); border-radius: 10px;
+}
+.store-link { margin-left: auto; }
+.diff { font-size: 0.85rem; }
 .cheaper { color: var(--good); font-weight: 600; }
 .pricier { color: var(--bad); }
-details.how { margin-top: 0.75rem; font-size: 0.85rem; color: var(--muted); }
-details.how summary { cursor: pointer; }
-details.how p { margin: 0.4rem 0; }
+
+/* explanations */
+details.how { margin-top: 0.9rem; font-size: 0.85rem; color: var(--muted); }
+details.how summary { cursor: pointer; font-weight: 600; width: fit-content; }
+details.how summary:hover { color: var(--accent); }
+details.how p { margin: 0.4rem 0; line-height: 1.5; }
+
+@media (max-width: 760px) {
+  .deals-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .deals-filters button { grid-column: 1 / -1; }
+  .deals-panel { padding: 1rem; }
+  .deal-action, .store-link { margin-left: 0; }
+}

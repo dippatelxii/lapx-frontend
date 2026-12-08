@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { getBestDeals, getOtherStores, searchExactPhrase } from './dealsApi';
 import { formatPrice, formatStorage } from '../utils/format';
+import ErrorMessage from '../components/common/ErrorMessage';
+import Icon from '../components/common/Icon';
+import './deals.css';
 
 const n = (x) => (x == null ? '—' : Number(x).toLocaleString('en-CA'));
-
-function errorText(err) {
-  return err?.response?.data?.message ?? err?.message ?? 'Something went wrong';
-}
 
 function specsLine(l) {
   return [l.cpuModel, l.ramGb && `${l.ramGb} GB RAM`, l.storageGb && formatStorage(l.storageGb),
@@ -28,6 +28,26 @@ function Highlighted({ text, positions, length }) {
   return parts;
 }
 
+/** One laptop row: optional rank, title, specs, then price / store / extras. */
+function DealRow({ rank, laptop, title, extras, children }) {
+  return (
+    <article className="deal-row">
+      {rank != null && <div className="deal-rank">{rank}</div>}
+      <div className="deal-body">
+        <Link className="deal-title" to={`/laptops/${laptop.id}`}>{title ?? laptop.title}</Link>
+        <div className="specs muted">{specsLine(laptop)}</div>
+        <div className="deal-meta">
+          <strong className="deal-price">{formatPrice(laptop.priceCad)}</strong>
+          <span className="store-badge">{laptop.sourceSite}</span>
+          {laptop.condition && laptop.condition !== 'New' && <span className="tag">{laptop.condition}</span>}
+          {extras}
+        </div>
+        {children}
+      </div>
+    </article>
+  );
+}
+
 /* ---------- Other stores (same laptop elsewhere) ---------- */
 function OtherStores({ laptop }) {
   const [data, setData] = useState(null);
@@ -37,28 +57,34 @@ function OtherStores({ laptop }) {
     getOtherStores(laptop.id).then(setData).catch(setError);
   }, [laptop.id]);
 
-  if (error) return <div className="stores error">{errorText(error)}</div>;
-  if (!data) return <div className="stores muted">Checking other stores…</div>;
+  if (error) return <div className="stores"><ErrorMessage error={error} /></div>;
+  if (!data) return <div className="stores muted small">Checking other stores…</div>;
 
   return (
     <div className="stores">
       {data.matches.length === 0 ? (
         <p className="muted small">We couldn't find this exact laptop at another store.</p>
       ) : (
-        data.matches.map((m) => {
-          const diff = Number(m.laptop.priceCad) - Number(laptop.priceCad);
-          return (
-            <div className="store-row" key={m.laptop.id}>
-              <strong>{m.laptop.sourceSite}</strong>
-              <span>{formatPrice(m.laptop.priceCad)}</span>
-              {diff < 0 && <span className="cheaper">Save {formatPrice(-diff)}</span>}
-              {diff > 0 && <span className="pricier">{formatPrice(diff)} more</span>}
-              {diff === 0 && <span className="muted">Same price</span>}
-              <span className="muted small">{Math.round(m.score * 100)}% same title</span>
-              {m.laptop.productUrl && <a href={m.laptop.productUrl} target="_blank" rel="noreferrer">View at store</a>}
-            </div>
-          );
-        })
+        <ul className="store-list">
+          {data.matches.map((m) => {
+            const diff = Number(m.laptop.priceCad) - Number(laptop.priceCad);
+            return (
+              <li className="store-row" key={m.laptop.id}>
+                <span className="store-badge">{m.laptop.sourceSite}</span>
+                <strong>{formatPrice(m.laptop.priceCad)}</strong>
+                {diff < 0 && <span className="diff cheaper">Save {formatPrice(-diff)}</span>}
+                {diff > 0 && <span className="diff pricier">{formatPrice(diff)} more</span>}
+                {diff === 0 && <span className="diff muted">Same price</span>}
+                <span className="muted small">{Math.round(m.score * 100)}% title match</span>
+                {m.laptop.productUrl && (
+                  <a className="card-link store-link" href={m.laptop.productUrl} target="_blank" rel="noreferrer">
+                    View at store <Icon name="arrow" size={14} />
+                  </a>
+                )}
+              </li>
+            );
+          })}
+        </ul>
       )}
       <details className="how">
         <summary>How this works</summary>
@@ -100,43 +126,48 @@ function ExactSearch() {
   };
 
   return (
-    <section className="panel">
-      <h2 className="section-title">Find an exact laptop</h2>
-      <p className="muted small">Type the exact words you want in the title, in order. For example <em>16gb ddr5</em> or <em>thinkpad x1 carbon</em>.</p>
-      <form className="inline-form" onSubmit={search}>
-        <input className="grow" value={text} onChange={(e) => setText(e.target.value)} placeholder="e.g. 16gb ddr5" />
+    <section className="panel deals-panel">
+      <div className="deals-panel-head">
+        <h3>Find an exact laptop</h3>
+        <p className="muted small">
+          Type the exact words you want in the title, in order. For example <em>16gb ddr5</em> or <em>thinkpad x1 carbon</em>.
+        </p>
+      </div>
+
+      <form className="deals-search" onSubmit={search}>
+        <div className="keyword-input">
+          <Icon name="search" size={16} />
+          <input value={text} onChange={(e) => setText(e.target.value)} placeholder="e.g. 16gb ddr5" />
+        </div>
         <button disabled={loading || text.trim().length < 2}>{loading ? 'Searching…' : 'Search'}</button>
       </form>
 
-      {error && <p className="error">{errorText(error)}</p>}
+      <ErrorMessage error={error} />
 
       {data && (
         <>
-          <p className="muted">
+          <p className="muted small deals-summary">
             {data.laptopsMatched === 0
               ? `No laptop titles contain "${data.phrase}".`
               : `${n(data.laptopsMatched)} laptops contain "${data.phrase}" · showing the ${data.results.length} cheapest`}
           </p>
-          <div className="result-list">
+          <div className="deal-list">
             {data.results.map(({ laptop, positions }) => (
-              <article className="result" key={laptop.id}>
-                <div className="result-body">
-                  <a className="result-title" href={`/laptops/${laptop.id}`}>
-                    <Highlighted text={laptop.title} positions={positions} length={data.phrase.length} />
-                  </a>
-                  <div className="specs muted">{specsLine(laptop)}</div>
-                  <div className="result-meta">
-                    <strong>{formatPrice(laptop.priceCad)}</strong>
-                    <span className="muted">{laptop.sourceSite}</span>
-                    {laptop.condition && laptop.condition !== 'New' && <span className="tag">{laptop.condition}</span>}
-                    <button className="secondary"
-                      onClick={() => setOpenStores((s) => ({ ...s, [laptop.id]: !s[laptop.id] }))}>
-                      {openStores[laptop.id] ? 'Hide other stores' : 'Compare prices at other stores'}
-                    </button>
-                  </div>
-                </div>
+              <DealRow
+                key={laptop.id}
+                laptop={laptop}
+                title={<Highlighted text={laptop.title} positions={positions} length={data.phrase.length} />}
+                extras={(
+                  <button
+                    type="button" className="secondary small-btn deal-action"
+                    onClick={() => setOpenStores((s) => ({ ...s, [laptop.id]: !s[laptop.id] }))}
+                  >
+                    {openStores[laptop.id] ? 'Hide other stores' : 'Compare other stores'}
+                  </button>
+                )}
+              >
                 {openStores[laptop.id] && <OtherStores laptop={laptop} />}
-              </article>
+              </DealRow>
             ))}
           </div>
           <details className="how">
@@ -184,17 +215,25 @@ function BestDeals() {
   useEffect(() => { load(by); }, [by]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <section className="panel">
-      <h2 className="section-title">Best deals</h2>
-      <p className="muted small">The top laptops across every store, ranked for you.</p>
-
-      <div className="tabs">
-        <button className={by === 'value' ? 'active' : ''} onClick={() => setBy('value')}>Best value for money</button>
-        <button className={by === 'cheapest' ? 'active' : ''} onClick={() => setBy('cheapest')}>Lowest price</button>
+    <section className="panel deals-panel">
+      <div className="deals-panel-head deals-panel-head--row">
+        <div>
+          <h3>Best deals</h3>
+          <p className="muted small">The top laptops across every store, ranked for you.</p>
+        </div>
+        <div className="chip-group" role="tablist">
+          <button type="button" className={`chip-btn${by === 'value' ? ' active' : ''}`} onClick={() => setBy('value')}>
+            Best value
+          </button>
+          <button type="button" className={`chip-btn${by === 'cheapest' ? ' active' : ''}`} onClick={() => setBy('cheapest')}>
+            Lowest price
+          </button>
+        </div>
       </div>
 
-      <form className="inline-form" onSubmit={(e) => { e.preventDefault(); load(); }}>
-        <label>Min RAM{' '}
+      <form className="deals-filters" onSubmit={(e) => { e.preventDefault(); load(); }}>
+        <label className="field">
+          <span>Min RAM</span>
           <select value={minRam} onChange={(e) => setMinRam(e.target.value)}>
             <option value="">Any</option>
             <option value="8">8 GB</option>
@@ -202,13 +241,16 @@ function BestDeals() {
             <option value="32">32 GB</option>
           </select>
         </label>
-        <label>Budget up to{' '}
-          <input type="number" min="0" placeholder="$" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)} style={{ width: '6rem' }} />
+        <label className="field">
+          <span>Budget up to</span>
+          <input type="number" min="0" placeholder="$ Any" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)} />
         </label>
-        <label>Brand{' '}
-          <input value={brand} onChange={(e) => setBrand(e.target.value)} placeholder="e.g. Lenovo" style={{ width: '8rem' }} />
+        <label className="field">
+          <span>Brand</span>
+          <input value={brand} onChange={(e) => setBrand(e.target.value)} placeholder="e.g. Lenovo" />
         </label>
-        <label>Show{' '}
+        <label className="field">
+          <span>Show</span>
           <select value={k} onChange={(e) => setK(Number(e.target.value))}>
             <option value={5}>Top 5</option>
             <option value={10}>Top 10</option>
@@ -219,35 +261,32 @@ function BestDeals() {
       </form>
 
       {by === 'value' && (
-        <p className="muted small">
+        <p className="muted small deals-note">
           Value score = how much laptop you get per $1,000: memory, storage and processor level (plus a graphics card
           if it has one), divided by price. Older processors and slower storage (hard drives) count for less.
         </p>
       )}
 
-      {error && <p className="error">{errorText(error)}</p>}
+      <ErrorMessage error={error} onRetry={() => load()} />
+
+      {!data && loading && <p className="muted">Loading deals…</p>}
 
       {data && (
         <>
           {data.deals.length === 0 && <p className="empty">No laptops match these filters.</p>}
-          <div className="result-list">
+          <div className={`deal-list${loading ? ' is-refreshing' : ''}`}>
             {data.deals.map(({ rank, laptop, valueScore, processorYear }) => (
-              <article className="result" key={laptop.id}>
-                <div className="result-head">
-                  <div className="rank">{rank}</div>
-                  <div className="result-body">
-                    <a className="result-title" href={`/laptops/${laptop.id}`}>{laptop.title}</a>
-                    <div className="specs muted">{specsLine(laptop)}</div>
-                    <div className="result-meta">
-                      <strong>{formatPrice(laptop.priceCad)}</strong>
-                      <span className="muted">{laptop.sourceSite}</span>
-                      {laptop.condition && laptop.condition !== 'New' && <span className="tag">{laptop.condition}</span>}
-                      {by === 'value' && <span className="badge">Value score {valueScore}</span>}
-                      {processorYear && <span className="muted small">Processor from ~{processorYear}</span>}
-                    </div>
-                  </div>
-                </div>
-              </article>
+              <DealRow
+                key={laptop.id}
+                rank={rank}
+                laptop={laptop}
+                extras={(
+                  <>
+                    {by === 'value' && valueScore != null && <span className="value-pill">Value {valueScore}</span>}
+                    {processorYear && <span className="muted small">CPU from ~{processorYear}</span>}
+                  </>
+                )}
+              />
             ))}
           </div>
           <details className="how">
@@ -270,25 +309,17 @@ function BestDeals() {
   );
 }
 
-export default function DealsApp() {
+export default function DealsPage() {
   return (
-    <div className="app">
-      <header className="navbar">
-        <a href="/" className="brand">LapX</a>
-        <nav>
-          <a href="/laptops">Browse</a>
-          <a href="/compare">Compare</a>
-          <a href="/tools">Tools</a>
-        </nav>
-      </header>
-      <main className="container">
-        <div className="deals-hero">
-          <h1>Deals and price finder</h1>
+    <div className="deals-page">
+      <div className="toolbar">
+        <div>
+          <h2>Deals and price finder</h2>
           <p className="muted">Find an exact laptop, see what it costs at other stores, and browse today's best deals.</p>
         </div>
-        <BestDeals />
-        <ExactSearch />
-      </main>
+      </div>
+      <BestDeals />
+      <ExactSearch />
     </div>
   );
 }

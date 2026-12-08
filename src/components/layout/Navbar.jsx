@@ -39,24 +39,6 @@ export default function Navbar() {
 
   return (
     <header className="navbar">
-      <Link to="/" className="brand">LapX</Link>
-      <SearchBar />
-      <nav>
-        <NavLink to="/laptops">Browse</NavLink>
-        <NavLink to="/compare">Compare</NavLink>
-        <NavLink to="/tools">Tools</NavLink>
-        <a href="/deals.html">Deals</a>
-        {isAuthenticated ? (
-          <>
-            <NavLink to="/wishlist">Wishlist</NavLink>
-            <NavLink to="/history">History</NavLink>
-            <span className="muted small">{user.email}</span>
-            <button onClick={() => { logout(); navigate('/'); }}>Log out</button>
-          </>
-        ) : (
-          <NavLink to="/login">Log in</NavLink>
-        )}
-      </nav>
       <div className="navbar-inner">
         <Link to="/" className="brand">
           <span className="brand-mark">L</span>
@@ -75,6 +57,7 @@ export default function Navbar() {
 
         <nav className={`nav-links${menuOpen ? ' open' : ''}`}>
           <NavItem to="/laptops" icon="grid">Browse</NavItem>
+          <NavItem to="/deals" icon="tag">Deals</NavItem>
           <NavItem to="/compare" icon="compare" count={compareItems.length}>Compare</NavItem>
           {isAuthenticated && <NavItem to="/wishlist" icon="heart" count={savedCount}>Wishlist</NavItem>}
 
