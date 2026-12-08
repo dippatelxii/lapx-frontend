@@ -50,7 +50,12 @@ export default function SearchPage() {
       <ErrorMessage error={error} />
       {loading ? <Loader /> : data && (
         <>
-          <p className="muted">{total} laptops</p>
+          <p className="muted">
+            {total} laptops
+            {sort === 'RELEVANCE' && total > 0 && (
+              <span className="small"> · ranked by relevance: laptops containing more of your words, more often, come first</span>
+            )}
+          </p>
           {data.unknownWords?.length > 0 && (
             <p className="muted small">Not found in any listing: {data.unknownWords.join(', ')}</p>
           )}

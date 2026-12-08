@@ -7,9 +7,13 @@ import useToast from '../../hooks/useToast';
 import { getErrorMessage } from '../../utils/errors';
 import { MAX_COMPARE } from '../../utils/constants';
 import Icon from '../common/Icon';
+import RelevanceBadge from './RelevanceBadge';
 
-/** badge: optional small label, e.g. "relevance 6" or "94% match" */
-export default function LaptopCard({ laptop, badge }) {
+/**
+ * badge: optional small label, e.g. "94% match" (similar laptops)
+ * relevance: { score, matchedTerms, queryTerms } from page ranking, shown as a badge when keywords were searched
+ */
+export default function LaptopCard({ laptop, badge, relevance }) {
   const { toggle, isSelected, items: compareItems } = useCompare();
   const { showToast } = useToast();
   const wishlist = useWishlist();
@@ -39,6 +43,8 @@ export default function LaptopCard({ laptop, badge }) {
         {laptop.condition && laptop.condition !== 'New' && <span className="tag">{laptop.condition}</span>}
         {badge && <span className="muted small card-badge">{badge}</span>}
       </div>
+
+      {relevance && <RelevanceBadge {...relevance} />}
 
       <Link to={`/laptops/${laptop.id}`} className="card-title">{laptop.title}</Link>
 

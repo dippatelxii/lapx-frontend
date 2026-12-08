@@ -1,6 +1,9 @@
 import { BRANDS, CONDITIONS, CPU_FAMILIES, RAM_OPTIONS, SITES, STORAGE_OPTIONS } from '../../utils/constants';
 import { formatStorage } from '../../utils/format';
+import { useEffect, useState } from 'react';
 import MultiSelect from './MultiSelect';
+import useDebounce from '../../hooks/useDebounce';
+import Icon from '../common/Icon';
 
 const SCREEN_OPTIONS = [13, 14, 15, 16, 17];
 const PRICE_PRESETS = [
@@ -8,7 +11,7 @@ const PRICE_PRESETS = [
   { label: '$800–1.5k', min: 800, max: 1500 },
   { label: '$1.5k+', min: 1500, max: undefined },
 ];
-const FILTER_KEYS = ['minPrice', 'maxPrice', 'minRam', 'minStorage', 'storageType', 'minScreen', 'cpu', 'brand', 'site', 'condition'];
+const FILTER_KEYS = ['q', 'minPrice', 'maxPrice', 'minRam', 'minStorage', 'storageType', 'minScreen', 'cpu', 'brand', 'site', 'condition'];
 
 /** Number of filters in use (shown on the "Clear all" link and the mobile toggle). */
 export const countActiveFilters = (f) =>
@@ -27,6 +30,27 @@ function ChipGroup({ options, value, onChange, format = (v) => v, even = true })
         );
       })}
     </div>
+  );
+}
+
+/** Keywords box: typing waits 400 ms before searching, so every keystroke doesn't reload the results. */
+function KeywordInput({ value, onChange }) {
+  const [text, setText] = useState(value ?? '');
+  const debounced = useDebounce(text, 400);
+  useEffect(() => { setText(value ?? ''); }, [value]);              // cleared from a chip / "Clear all"
+  useEffect(() => {
+    if (debounced.trim() !== (value ?? '').trim()) onChange(debounced.trim());
+  }, [debounced]);   // eslint-disable-line react-hooks/exhaustive-deps
+
+  return (
+    <label className="keyword-input">
+      <Icon name="search" size={16} />
+      <input
+        value={text} onChange={(e) => setText(e.target.value)}
+        placeholder="e.g. thinkpad t14 32gb" aria-label="Keywords"
+      />
+      {text && <button type="button" aria-label="Clear keywords" onClick={() => setText('')}><Icon name="close" size={14} /></button>}
+    </label>
   );
 }
 
@@ -53,6 +77,11 @@ export default function FilterPanel({ filters, onChange, onClose }) {
         {active > 0 && <button type="button" className="link-btn" onClick={clearAll}>Clear all ({active})</button>}
         {onClose && <button type="button" className="link-btn filters-close" onClick={onClose}>Done</button>}
       </div>
+
+      <Section title="Keywords">
+        <KeywordInput value={filters.q} onChange={(v) => set('q', v)} />
+        <p className="muted small filter-hint">Results are ranked by relevance (inverted index + page ranking).</p>
+      </Section>
 
       <Section title="Price (CAD)">
         <div className="price-row">

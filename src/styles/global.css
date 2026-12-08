@@ -464,3 +464,24 @@ code.regex { font-size: 0.75rem; word-break: break-all; color: var(--muted); }
 .toast-info { border-left-color: var(--accent); }
 .crash { text-align: center; padding: 4rem 1rem; }
 .crash .actions { justify-content: center; }
+
+/* ===================== Relevance (page ranking) ===================== */
+.relevance-badge {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 0.4rem;
+  font-size: 0.78rem; color: #5b3fd1; background: #f1edff; border: 1px solid #e0d7ff;
+  border-radius: 999px; padding: 0.2rem 0.6rem; cursor: help;
+}
+.relevance-badge strong { font-size: 0.85rem; }
+.relevance-badge.full { color: #1a6b35; background: #ecf8f0; border-color: #cbead6; }
+.relevance-words { color: inherit; opacity: 0.8; }
+.relevance-meter { display: inline-flex; gap: 2px; }
+.relevance-meter i { width: 6px; height: 10px; border-radius: 2px; background: currentColor; opacity: 0.2; }
+.relevance-meter i.on { opacity: 1; }
+.keyword-input {
+  display: flex; align-items: center; gap: 0.45rem; padding: 0 0.6rem; color: var(--muted);
+  border: 1px solid var(--border); border-radius: 10px; background: var(--bg); transition: border-color .15s, background .15s;
+}
+.keyword-input:focus-within { border-color: var(--accent); background: #fff; box-shadow: 0 0 0 3px rgba(37, 87, 214, 0.12); }
+.keyword-input input { flex: 1; border: 0; outline: none; background: transparent; padding: 0.55rem 0; min-width: 0; color: var(--text); }
+.keyword-input button { background: none; color: var(--muted); padding: 0.2rem; }
+.filter-hint { margin: 0.45rem 0 0; font-size: 0.75rem; }

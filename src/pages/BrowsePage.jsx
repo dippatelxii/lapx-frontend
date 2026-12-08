@@ -6,12 +6,13 @@ import LaptopGrid from '../components/laptop/LaptopGrid';
 import Pagination from '../components/common/Pagination';
 import ErrorMessage from '../components/common/ErrorMessage';
 import Icon from '../components/common/Icon';
-import { PAGE_SIZE } from '../utils/constants';
+import { PAGE_SIZE, SORT_OPTIONS } from '../utils/constants';
 import { formatPrice, formatStorage } from '../utils/format';
 
 /** Human-readable chips for every active filter, each with its own "remove" patch. */
 function activeChips(f) {
   const chips = [];
+  if (f.q) chips.push({ label: `“${f.q}”`, patch: { q: undefined } });
   if (f.minPrice != null || f.maxPrice != null) {
     const label = f.minPrice != null && f.maxPrice != null ? `${formatPrice(f.minPrice)} – ${formatPrice(f.maxPrice)}`
       : f.minPrice != null ? `From ${formatPrice(f.minPrice)}` : `Up to ${formatPrice(f.maxPrice)}`;
@@ -37,7 +38,16 @@ function SkeletonGrid() {
 
 /** Browse all laptops with multi-criteria filters, sorting and pagination. */
 export default function BrowsePage() {
-  const [filters, setFilters] = useState({ sort: 'PRICE_ASC', page: 0, size: PAGE_SIZE });
+  const [filters, setFiltersRaw] = useState({ sort: 'PRICE_ASC', page: 0, size: PAGE_SIZE });
+
+  // Relevance only means something when there are keywords to rank:
+  // typing keywords switches to Relevance, clearing them switches back to price.
+  const setFilters = (next) => {
+    if (next.q && !filters.q && next.sort === filters.sort) next = { ...next, sort: 'RELEVANCE' };
+    if (!next.q && next.sort === 'RELEVANCE') next = { ...next, sort: 'PRICE_ASC' };
+    setFiltersRaw(next);
+  };
+  const sortOptions = filters.q ? SORT_OPTIONS : SORT_OPTIONS.filter((o) => o.value !== 'RELEVANCE');
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -62,16 +72,17 @@ export default function BrowsePage() {
       <section className="browse-results">
         <div className="toolbar">
           <div>
-            <h2>All laptops</h2>
+            <h2>{filters.q ? <>Results for “{filters.q}”</> : 'All laptops'}</h2>
             <span className="muted small">
               {loading && !data ? 'Loading…' : `${(data?.totalElements ?? 0).toLocaleString()} results`}
+              {filters.q && filters.sort === 'RELEVANCE' && ' · ranked by relevance'}
             </span>
           </div>
           <div className="toolbar-right">
             <button type="button" className="button ghost filters-toggle" onClick={() => setShowFilters(true)}>
               <Icon name="filter" size={16} /> Filters{activeCount > 0 && <span className="nav-count">{activeCount}</span>}
             </button>
-            <SortSelect value={filters.sort} onChange={(sort) => setFilters({ ...filters, sort, page: 0 })} />
+            <SortSelect value={filters.sort} options={sortOptions} onChange={(sort) => setFilters({ ...filters, sort, page: 0 })} />
           </div>
         </div>
 
